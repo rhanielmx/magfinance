@@ -42,15 +42,11 @@ export async function contasFixasRoutes(app: FastifyInstance) {
     const data = createContaFixaSchema.partial().parse(request.body)
     const userId = request.user.id
 
-    const updateData: Record<string, unknown> = {}
-    if (data.nome !== undefined) updateData.nome = data.nome
-    if (data.valor !== undefined) updateData.valor = String(data.valor)
-    if (data.categoriaId !== undefined) updateData.categoriaId = data.categoriaId
-    if (data.diaVencimento !== undefined) updateData.diaVencimento = data.diaVencimento
-    if (data.ativa !== undefined) updateData.ativa = data.ativa
-
     const [conta] = await db.update(contasFixas)
-      .set(updateData)
+      .set({
+        ...data,
+        valor: data.valor !== undefined ? String(data.valor) : undefined,
+      })
       .where(and(eq(contasFixas.id, id), eq(contasFixas.usuarioId, userId)))
       .returning()
 

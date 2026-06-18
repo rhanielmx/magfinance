@@ -81,16 +81,11 @@ export async function parcelamentosRoutes(app: FastifyInstance) {
     const data = createParcelamentoSchema.partial().parse(request.body)
     const userId = request.user.id
 
-    const updateData: Record<string, unknown> = {}
-    if (data.descricao !== undefined) updateData.descricao = data.descricao
-    if (data.tipo !== undefined) updateData.tipo = data.tipo
-    if (data.valorTotal !== undefined) updateData.valorTotal = String(data.valorTotal)
-    if (data.numeroParcelas !== undefined) updateData.numeroParcelas = data.numeroParcelas
-    if (data.dataInicio !== undefined) updateData.dataInicio = data.dataInicio
-    if (data.observacao !== undefined) updateData.observacao = data.observacao
-
     const [parcelamento] = await db.update(parcelamentos)
-      .set(updateData)
+      .set({
+        ...data,
+        valorTotal: data.valorTotal !== undefined ? String(data.valorTotal) : undefined,
+      })
       .where(and(eq(parcelamentos.id, id), eq(parcelamentos.usuarioId, userId)))
       .returning()
 

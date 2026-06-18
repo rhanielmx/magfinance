@@ -64,17 +64,11 @@ export async function transacoesRoutes(app: FastifyInstance) {
       return reply.status(404).send({ error: "Transação não encontrada." })
     }
 
-    const updateData: Record<string, unknown> = {}
-    if (data.descricao !== undefined) updateData.descricao = data.descricao
-    if (data.valor !== undefined) updateData.valor = String(data.valor)
-    if (data.tipo !== undefined) updateData.tipo = data.tipo
-    if (data.categoriaId !== undefined) updateData.categoriaId = data.categoriaId
-    if (data.data !== undefined) updateData.data = data.data
-    if (data.mesId !== undefined) updateData.mesId = data.mesId
-    if (data.contaFixaId !== undefined) updateData.contaFixaId = data.contaFixaId
-
     const [transacao] = await db.update(transacoes)
-      .set(updateData)
+      .set({
+        ...data,
+        valor: data.valor !== undefined ? String(data.valor) : undefined,
+      })
       .where(and(eq(transacoes.id, id), eq(transacoes.usuarioId, userId)))
       .returning()
 
