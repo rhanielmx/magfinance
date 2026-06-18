@@ -37,7 +37,7 @@ await app.register(rateLimit, {
   timeWindow: "1 minute",
 })
 
-app.setErrorHandler((error, _request, reply) => {
+app.setErrorHandler((error: Error & { statusCode?: number }, _request, reply) => {
   if (error.statusCode === 429) {
     return reply.status(429).send({ error: "Muitas requisições. Tente novamente em instantes." })
   }

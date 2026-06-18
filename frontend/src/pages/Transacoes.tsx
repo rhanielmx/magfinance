@@ -24,7 +24,7 @@ interface Mes {
   mes: number
 }
 
-const vazia = { descricao: "", valor: 0, tipo: "saida" as const, categoriaId: "", data: "", mesId: "" }
+const vazia = { descricao: "", valor: 0, tipo: "saida" as "entrada" | "saida", categoriaId: "", data: "", mesId: "" }
 
 export function TransacoesPage() {
   const [txns, setTxns] = useState<Transacao[]>([])
@@ -52,13 +52,6 @@ export function TransacoesPage() {
     setEditando(null)
     const mesAtual = meses[0]
     setForm({ ...vazia, data: new Date().toISOString().split("T")[0], mesId: mesAtual?.id ?? "" })
-    setErro("")
-    setModal(true)
-  }
-
-  function abrirEditar(t: Transacao) {
-    setEditando(t.id)
-    setForm({ descricao: t.descricao, valor: t.valor, tipo: t.tipo, categoriaId: t.categoriaId, data: t.data, mesId: t.mesId })
     setErro("")
     setModal(true)
   }

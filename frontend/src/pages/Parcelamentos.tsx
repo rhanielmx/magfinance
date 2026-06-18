@@ -24,7 +24,7 @@ interface Parcelamento {
   totalRestante: number
 }
 
-const vazio = { descricao: "", tipo: "compra" as const, valorTotal: 0, numeroParcelas: 1, dataInicio: "", parcelasPagas: 0 }
+const vazio = { descricao: "", tipo: "compra" as "compra" | "emprestimo", valorTotal: 0, numeroParcelas: 1, dataInicio: "", parcelasPagas: 0 }
 
 export function ParcelamentosPage() {
   const [lista, setLista] = useState<Parcelamento[]>([])

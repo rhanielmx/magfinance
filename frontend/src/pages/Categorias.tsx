@@ -9,7 +9,7 @@ interface Categoria {
   icone: string
 }
 
-const vazia = { nome: "", tipoPadrao: "saida" as const, cor: "#d4916e", icone: "" }
+const vazia = { nome: "", tipoPadrao: "saida" as "entrada" | "saida", cor: "#d4916e", icone: "" }
 
 export function CategoriasPage() {
   const [categorias, setCategorias] = useState<Categoria[]>([])

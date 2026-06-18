@@ -95,7 +95,7 @@ export function PlanejamentoPage() {
 
   if (!dashboard) return <p className="text-sm text-muted-foreground font-sans">Carregando...</p>
 
-  const { mes, gastoTotal, receitaTotal } = dashboard
+  const { mes, gastoTotal } = dashboard
   const restante = Number(mes.orcado) - gastoTotal
   const label = `${mesesNome[mes.mes]} ${mes.ano}`
 
