@@ -19,6 +19,15 @@ interface DashboardData {
   parcelasAVencer: { id: string; descricao: string; numero: number; valorOriginal: number; dataVencimento: string; status: string }[]
 }
 
+interface TransacaoResumida {
+  id: string
+  descricao: string
+  valor: number
+  tipo: "entrada" | "saida"
+  data: string
+  categoriaId: string
+}
+
 interface ContaFixa {
   id: string
   nome: string
@@ -34,6 +43,7 @@ function formatar(valor: number | string) {
 export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [contas, setContas] = useState<ContaFixa[]>([])
+  const [transacoes, setTransacoes] = useState<TransacaoResumida[]>([])
   const [erro, setErro] = useState("")
 
   useEffect(() => {
@@ -44,12 +54,15 @@ export function DashboardPage() {
           setErro("Nenhum mês encontrado. Crie um mês no Planejamento.")
           return
         }
-        const [dashboard, contasData] = await Promise.all([
-          api.get<DashboardData>(`/meses/${meses[0].id}`),
+        const mesId = meses[0].id
+        const [dashboard, contasData, transacoesData] = await Promise.all([
+          api.get<DashboardData>(`/meses/${mesId}`),
           api.get<ContaFixa[]>("/contas-fixas?ativas=true"),
+          api.get<TransacaoResumida[]>(`/transacoes?mesId=${mesId}&limit=5`),
         ])
         setData(dashboard)
         setContas(contasData)
+        setTransacoes(transacoesData)
       } catch (err) {
         setErro(err instanceof Error ? err.message : "Erro ao carregar")
       }
@@ -65,7 +78,7 @@ export function DashboardPage() {
     return <p className="text-sm text-muted-foreground font-sans">Carregando...</p>
   }
 
-  const { mes, saldoAtual, receitaTotal, gastoTotal, gastoPorCategoria, parcelasAVencer } = data
+  const { mes, saldoAtual, receitaTotal, gastoTotal, parcelasAVencer } = data
 
   return (
     <div className="flex flex-col gap-6">
@@ -92,9 +105,24 @@ export function DashboardPage() {
       <div className="grid grid-cols-2 gap-6">
         <div className="flex flex-col gap-3">
           <h3 className="font-serif text-lg text-foreground">Últimas Transações</h3>
-          {gastoPorCategoria.length === 0 && receitaTotal === 0 ? (
+          {transacoes.length === 0 ? (
             <p className="text-sm text-muted-foreground font-sans">Nenhuma transação registrada.</p>
-          ) : null}
+          ) : (
+            <div className="flex flex-col gap-2">
+              {transacoes.map((t) => (
+                <div key={t.id} className="flex items-center gap-3">
+                  <div className={`w-2 h-2 rounded-full shrink-0 ${t.tipo === "entrada" ? "bg-green-500" : "bg-red-400"}`} />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-foreground font-sans truncate">{t.descricao}</p>
+                    <p className="text-xs text-muted-foreground font-sans">{new Date(t.data + "T00:00:00").toLocaleDateString("pt-BR")}</p>
+                  </div>
+                  <span className={`text-sm font-sans ${t.tipo === "entrada" ? "text-green-600" : "text-foreground"}`}>
+                    {t.tipo === "entrada" ? "+" : "-"}{formatar(t.valor)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-3">

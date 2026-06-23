@@ -51,6 +51,19 @@ npm run dev
 npm run build
 ```
 
+## Segurança
+
+- **Helmet** — cabeçalhos HTTP de segurança (X-Frame-Options DENY, XSS Protection, etc.)
+- **CORS restrito** — apenas origens definidas em `CORS_ORIGIN`
+- **Rate limiting** — 100 req/min global, 5/min no login, 10/min no registro
+- **Bcrypt** — senhas hash com 12 rounds
+- **JWT** — tokens com expiração de 7 dias
+- **Body limit** — 1 MB no Fastify
+- **Zod validation** — validação de entrada em todas as rotas
+- **Environment validation** — variáveis de ambiente validadas com Zod na inicialização
+- **Drizzle ORM** — queries parametrizadas (previne SQL injection)
+- **Autenticação obrigatória** — middleware JWT em todas as rotas, exceto `/auth/*` e `/health`
+
 ## Deploy
 
 - **Frontend**: Vercel (`frontend/`)
